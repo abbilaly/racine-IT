@@ -21,10 +21,12 @@ import {
   Tr
 } from "@/components/admin/tables/table";
 import { TableEmpty } from "@/components/admin/tables/table-empty";
+import { QUOTE_SOURCES, quoteSourceLabel } from "@/lib/quotes";
 
 export const dynamic = "force-dynamic";
 
 const STATUSES = ["all", "draft", "sent", "accepted", "rejected", "expired"];
+const SOURCES = QUOTE_SOURCES;
 
 function shortDate(iso: string): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -40,6 +42,7 @@ export default async function AdminQuotationsPage({
 }: {
   searchParams: Promise<{
     status?: string;
+    source?: string;
     q?: string;
     page?: string;
     sort?: string;
@@ -55,8 +58,11 @@ export default async function AdminQuotationsPage({
   const limit = 50;
   const status = params.status && params.status !== "all" ? params.status : undefined;
 
+  const source = params.source && params.source !== "all" ? params.source : undefined;
+
   const { rows: quotations, total } = await listQuotations(db, {
     status,
+    source,
     q: params.q,
     page,
     limit,
@@ -67,6 +73,7 @@ export default async function AdminQuotationsPage({
   const totalPages = Math.ceil(total / limit);
   const tableParams = {
     status: params.status,
+    source: params.source,
     q: params.q,
     sort: params.sort,
     dir: params.dir
@@ -96,6 +103,15 @@ export default async function AdminQuotationsPage({
               ))}
             </SelectInput>
           </FilterField>
+          <FilterField label="Source">
+            <SelectInput name="source" defaultValue={params.source ?? "all"}>
+              {SOURCES.map(value => (
+                <option key={value} value={value}>
+                  {value === "all" ? "All sources" : quoteSourceLabel(value)}
+                </option>
+              ))}
+            </SelectInput>
+          </FilterField>
         </TableToolbar>
 
         {quotations.length === 0 ? (
@@ -110,6 +126,7 @@ export default async function AdminQuotationsPage({
               <THead>
                 <Th>Reference</Th>
                 <Th>Customer</Th>
+                <Th className="hidden md:table-cell">Source</Th>
                 <SortHeader label="Status" column="status" base="/admin/quotations" params={tableParams} />
                 <SortHeader label="Total" column="total" base="/admin/quotations" params={tableParams} className="text-right" />
                 <SortHeader label="Valid until" column="valid" base="/admin/quotations" params={tableParams} className="hidden md:table-cell" />
@@ -137,6 +154,9 @@ export default async function AdminQuotationsPage({
                     </Td>
                     <Td>
                       <StatusBadge status={quotation.status} />
+                    </Td>
+                    <Td className="hidden whitespace-nowrap text-[12px] md:table-cell">
+                      <TdMuted>{quoteSourceLabel(quotation.source)}</TdMuted>
                     </Td>
                     <Td className="text-right font-medium tabular-nums">
                       {formatCents(quotation.total_cents, currency)}

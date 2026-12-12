@@ -52,6 +52,9 @@ type SettingsRow = {
   standard_shipping_cents: number;
   express_shipping_cents: number;
   checkout_enabled: boolean;
+  whatsapp_number?: string | null;
+  support_email?: string | null;
+  support_phone?: string | null;
 };
 
 function toSettings(row: SettingsRow | null): StoreSettings {
@@ -61,7 +64,12 @@ function toSettings(row: SettingsRow | null): StoreSettings {
     currency: row.currency,
     standardShipping: row.standard_shipping_cents / 100,
     expressShipping: row.express_shipping_cents / 100,
-    checkoutEnabled: row.checkout_enabled
+    checkoutEnabled: row.checkout_enabled,
+    // Public contact channels: null means "not configured", which every surface
+    // must treat as hidden rather than as a placeholder to display.
+    whatsappNumber: row.whatsapp_number ?? null,
+    supportEmail: row.support_email ?? null,
+    supportPhone: row.support_phone ?? null
   };
 }
 

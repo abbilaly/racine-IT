@@ -42,12 +42,20 @@ export default function CompareTable() {
     },
     {
       label: "Rating",
-      render: slug => (
-        <span>
-          <span className="rating">★★★★★</span>{" "}
-          <small>{getProduct(slug)!.rating}.0 ({getProduct(slug)!.reviews})</small>
-        </span>
-      )
+      render: slug => {
+        // Stars follow the product's own rating; a fixed five-star row would
+        // misrepresent a 4-rated product in a comparison the customer acts on.
+        const product = getProduct(slug)!;
+        const filled = Math.max(0, Math.min(5, Math.round(product.rating)));
+        return (
+          <span>
+            <span className="rating">{"★".repeat(filled)}{"☆".repeat(5 - filled)}</span>{" "}
+            <small>
+              {product.rating} ({product.reviews})
+            </small>
+          </span>
+        );
+      }
     },
     { label: "Category", render: slug => categoryLabel(getProduct(slug)!.category) },
     {

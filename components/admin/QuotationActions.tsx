@@ -205,6 +205,16 @@ export function QuotationActions({
         </a>
         <a
           className="btn-outline"
+          href={`/api/admin/quotations/${quotationId}/proforma`}
+          target="_blank"
+          rel="noreferrer"
+          title="Proforma invoice — not a tax invoice, no payment taken"
+        >
+          <FileText size={16} />
+          Proforma PDF
+        </a>
+        <a
+          className="btn-outline"
           href={`/admin/quotations/${quotationId}/email-preview`}
         >
           <Eye size={16} />

@@ -673,18 +673,26 @@ export type QuotationRow = {
   converted_order_id: string | null;
   created_by: string | null;
   created_at: string;
+  /** Live-schema B2B fields (present in the database, used by inbound RFQs). */
+  company_ice?: string | null;
+  delivery_city?: string | null;
+  internal_notes?: string | null;
+  tax_rate?: number | string | null;
+  source?: string | null;
+  submitted_at?: string | null;
 };
 
 const QUOTATION_COLUMNS =
-  "id, ref, customer_name, customer_company, customer_email, customer_phone, status, valid_from, valid_until, notes, terms, subtotal_cents, tax_cents, total_cents, currency, converted_order_id, created_by, created_at";
+  "id, ref, customer_name, customer_company, customer_email, customer_phone, status, valid_from, valid_until, notes, terms, subtotal_cents, tax_cents, total_cents, currency, converted_order_id, created_by, created_at, company_ice, delivery_city, internal_notes, tax_rate, source, submitted_at";
 
-export async function listQuotations(db: AdminClient, params: { status?: string; q?: string; page?: number; limit?: number; sort?: string; dir?: "asc" | "desc" } = {}): Promise<{ rows: QuotationRow[]; total: number }> {
+export async function listQuotations(db: AdminClient, params: { status?: string; q?: string; source?: string; page?: number; limit?: number; sort?: string; dir?: "asc" | "desc" } = {}): Promise<{ rows: QuotationRow[]; total: number }> {
   const { offset, limit } = range({ page: params.page, limit: params.limit });
   const quotationColumns: Record<string, string> = { created: "created_at", total: "total_cents", status: "status", valid: "valid_until" };
   const quotationColumn = quotationColumns[params.sort ?? "created"] ?? "created_at";
   const quotationAscending = params.dir ? params.dir === "asc" : quotationColumn !== "created_at";
   let query = db.from("quotations").select(QUOTATION_COLUMNS, { count: "exact" }).order(quotationColumn, { ascending: quotationAscending });
   if (params.status && params.status !== "all") query = query.eq("status", params.status);
+  if (params.source && params.source !== "all") query = query.eq("source", params.source);
   if (params.q) query = query.or(`customer_email.ilike.%${params.q}%, customer_name.ilike.%${params.q}%, ref.ilike.%${params.q}%`);
   const { data, error, count } = await query.range(offset, offset + limit - 1);
   if (error) throw new Error(error.message);

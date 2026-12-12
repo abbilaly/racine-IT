@@ -32,6 +32,25 @@ export type QuotationPdfData = {
   notes?: string | null;
   terms?: string | null;
   currency?: string;
+  /** "Quotation" (default) or "Proforma invoice". */
+  docTitle?: string;
+  /** Document number printed next to the title, e.g. `PF-QTAB12CD34`. */
+  docNumber?: string;
+  customerIce?: string | null;
+  customerCity?: string | null;
+  /** Seller block. Omitted entirely when no company detail is configured, so a
+   *  document never prints invented registration or tax information. */
+  seller?: {
+    storeName: string;
+    legalName?: string | null;
+    ice?: string | null;
+    address?: string | null;
+    city?: string | null;
+    email?: string | null;
+    phone?: string | null;
+  };
+  /** Overrides the closing line (e.g. the proforma disclaimer). */
+  footerNote?: string;
 };
 
 type DrawOp =
@@ -90,21 +109,43 @@ export function renderQuotationPdf(data: QuotationPdfData): Uint8Array {
     y -= 8;
   };
 
+  const docTitle = data.docTitle ?? "Quotation";
+  const docNumber = data.docNumber ?? data.ref;
+
   // ---- header -----------------------------------------------------------
   ops.push({ kind: "text", x: MARGIN_X, y, size: 18, text: data.storeName, bold: true });
-  y -= 24;
-  ops.push({ kind: "text", x: MARGIN_X, y, size: 14, text: `Quotation ${data.ref}`, bold: true });
+  y -= 18;
+  if (data.seller) {
+    for (const line of [
+      data.seller.legalName,
+      data.seller.ice ? `ICE: ${data.seller.ice}` : null,
+      data.seller.address,
+      data.seller.city,
+      data.seller.phone,
+      data.seller.email
+    ]) {
+      if (line) ops.push({ kind: "text", x: MARGIN_X, y, size: 9, text: line }), (y -= 11);
+    }
+  }
+  y -= 8;
+  ops.push({ kind: "text", x: MARGIN_X, y, size: 14, text: `${docTitle} ${docNumber}`, bold: true });
   y -= 20;
   write(`Issued: ${data.validFrom}`);
   write(`Valid until: ${data.validUntil}`);
   rule();
 
   // ---- customer ---------------------------------------------------------
-  write("Quotation for", { size: 11, bold: true, gap: LINE_H + 2 });
+  write(docTitle === "Quotation" ? "Quotation for" : "Invoiced to", {
+    size: 11,
+    bold: true,
+    gap: LINE_H + 2
+  });
   write(data.customerName);
   if (data.customerCompany) write(data.customerCompany);
+  if (data.customerIce) write(`ICE: ${data.customerIce}`);
   if (data.customerEmail) write(data.customerEmail);
   if (data.customerPhone) write(data.customerPhone);
+  if (data.customerCity) write(data.customerCity);
   y -= 6;
 
   // ---- lines ------------------------------------------------------------
@@ -169,7 +210,7 @@ export function renderQuotationPdf(data: QuotationPdfData): Uint8Array {
     y -= 6;
   }
 
-  write(`This quotation is valid until ${data.validUntil}.`, { size: 9 });
+  write(data.footerNote ?? `This quotation is valid until ${data.validUntil}.`, { size: 9 });
 
   return buildPdf(ops);
 }

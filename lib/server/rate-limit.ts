@@ -67,7 +67,11 @@ export const RATE_LIMITS = {
   /** Password recovery requests: 5 per IP per hour. */
   passwordRecovery: { scope: "auth:recover", limit: 5, windowMs: 60 * 60_000 },
   /** Administrator sign-in: 10 attempts per IP per 15 minutes. */
-  adminSignIn: { scope: "admin:signin", limit: 10, windowMs: 15 * 60_000 }
+  adminSignIn: { scope: "admin:signin", limit: 10, windowMs: 15 * 60_000 },
+  /** Public B2B quote requests: 6 per IP per 15 minutes. */
+  quoteRequest: { scope: "quotes:create", limit: 6, windowMs: 15 * 60_000 },
+  /** Shopping assistant questions: 30 per IP per 10 minutes. */
+  assistant: { scope: "assistant:ask", limit: 30, windowMs: 10 * 60_000 }
 } as const satisfies Record<string, RateLimitRule>;
 
 const IPV4 = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;

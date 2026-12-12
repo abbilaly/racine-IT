@@ -1356,3 +1356,219 @@ body:has(.compare-tray) .footer{padding-bottom:78px}
   .hero-slide::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(16,0,36,.86) 0%,rgba(16,0,36,.62) 48%,rgba(16,0,36,0) 82%)}
   .hero-text{width:74%}
 }
+
+/* ------------------------------------------------------------------ */
+/* Phase 5 — B2B quote request, assistant, WhatsApp                   */
+/* ------------------------------------------------------------------ */
+
+.quote-layout {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .quote-layout { grid-template-columns: 1.15fr 0.85fr; }
+}
+
+.quote-card {
+  border: 1px solid var(--line, #e6e3ee);
+  border-radius: 16px;
+  padding: 22px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.quote-card h2 { font-size: 17px; margin: 0; }
+
+.quote-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.quote-lines li {
+  display: grid;
+  grid-template-columns: 44px 1fr 72px 32px;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--line, #eeeaf6);
+  padding-bottom: 10px;
+}
+.quote-lines img { border-radius: 8px; object-fit: cover; }
+.quote-line-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.quote-line-body a { font-weight: 600; font-size: 13px; }
+.quote-lines input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line, #ded8ea);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.quote-remove { background: none; border: 0; cursor: pointer; color: #8b8598; }
+
+.quote-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line, #ded8ea);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.quote-search input { border: 0; outline: 0; width: 100%; font-size: 13px; background: transparent; }
+.quote-options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.quote-options button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: #f7f5fc;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.quote-options button span { flex: 1; }
+.quote-options button small { color: #6d6880; }
+
+.quote-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--line, #eeeaf6);
+  padding-top: 12px;
+  font-size: 14px;
+}
+
+.quote-fields { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .quote-fields { grid-template-columns: 1fr 1fr; } }
+.quote-field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; }
+.quote-field input,
+.quote-field textarea {
+  border: 1px solid var(--line, #ded8ea);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 400;
+  font-family: inherit;
+  resize: vertical;
+}
+.quote-error {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: #fdf1f1;
+  color: #8a2020;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.quote-submit { width: 100%; justify-content: center; }
+.quote-success { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.quote-success-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* WhatsApp shortcut: only rendered once a real number is configured. */
+.wa-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 92px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(16, 0, 36, 0.22);
+}
+@media (min-width: 900px) { .wa-fab { bottom: 24px; } }
+
+/* Shopping assistant. */
+.assistant-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 148px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #100024;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(16, 0, 36, 0.28);
+}
+@media (min-width: 900px) { .assistant-fab { bottom: 82px; } }
+
+.assistant-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 200px;
+  z-index: 70;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 48px rgba(16, 0, 36, 0.3);
+}
+@media (min-width: 900px) { .assistant-panel { bottom: 138px; } }
+.assistant-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #eeeaf6;
+}
+.assistant-panel h2 { font-size: 13px; margin: 0; }
+.assistant-panel header button { background: none; border: 0; cursor: pointer; color: #6d6880; }
+.assistant-body { padding: 12px 14px; overflow-y: auto; font-size: 13px; }
+.assistant-answer { white-space: pre-line; margin: 0 0 10px; }
+.assistant-products { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.assistant-products a {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: #f7f5fc;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.assistant-products small { color: #6d6880; }
+.assistant-mode { font-size: 11px; color: #8b8598; margin: 0 0 8px; }
+.assistant-error { color: #8a2020; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+.assistant-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.assistant-suggestions button {
+  border: 1px solid #ded8ea;
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.assistant-form { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid #eeeaf6; }
+.assistant-form input {
+  flex: 1;
+  border: 1px solid #ded8ea;
+  border-radius: 999px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+.assistant-form button {
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: #100024;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}

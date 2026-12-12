@@ -5,6 +5,8 @@ import Footer from "@/components/Footer";
 
 import CompareTray from "@/components/CompareTray";
 import BottomNav from "@/components/BottomNav";
+import WhatsAppButton from "@/components/WhatsAppButton";
+import ShoppingAssistant from "@/components/ShoppingAssistant";
 import { MobileMenu, MobileMenuProvider } from "@/components/MobileMenu";
 import { ShopProvider } from "@/lib/shop-store";
 import { loadCatalog } from "@/lib/server/catalog";
@@ -87,6 +89,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <CompareTray />
             <MobileMenu />
             <BottomNav />
+            {/* Both are self-hiding: WhatsApp until store_settings.whatsapp_number
+                is set, and the assistant keeps a catalogue-only answer mode. */}
+            <WhatsAppButton />
+            <ShoppingAssistant />
           </MobileMenuProvider>
         </ShopProvider>
       </body>

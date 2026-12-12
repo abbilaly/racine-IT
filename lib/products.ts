@@ -48,6 +48,11 @@ export type CategoryOption = { key: string; label: string };
 /** Shipping and checkout settings, sourced from public.store_settings when Supabase is connected. */
 export type StoreSettings = {
   storeName: string;
+  /** store_settings.whatsapp_number — null until the owner sets a real number.
+   *  The WhatsApp action is hidden entirely while this is empty. */
+  whatsappNumber?: string | null;
+  supportEmail?: string | null;
+  supportPhone?: string | null;
   /** ISO currency code the stored prices are denominated in. Display only:
    *  amounts are never converted. */
   currency: string;

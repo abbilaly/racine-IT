@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowLeft, Mail, Phone, Building2, Calendar } from "lucide-react";
 import { AdminBadgeStatus, AdminEmptyState } from "@/lib/server/admin-ui";
 import { QuotationActions } from "@/components/admin/QuotationActions";
+import { quoteSourceLabel } from "@/lib/quotes";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,10 @@ export default async function AdminQuotationDetailPage({
           <h1>Quotation {quotation.ref}</h1>
           <p className="admin-page-subtitle">
             <AdminBadgeStatus status={quotation.status} />
+            {" "}· {quoteSourceLabel(quotation.source)}
+            {quotation.submitted_at && (
+              <> · submitted {new Date(quotation.submitted_at).toLocaleDateString()}</>
+            )}
             {quotation.converted_order_id && (
               <>
                 {" "}
@@ -121,6 +126,18 @@ export default async function AdminQuotationDetailPage({
                 <dd>{quotation.customer_company}</dd>
               </div>
             )}
+            {quotation.company_ice && (
+              <div className="admin-definition-row">
+                <dt>ICE</dt>
+                <dd>{quotation.company_ice}</dd>
+              </div>
+            )}
+            {quotation.delivery_city && (
+              <div className="admin-definition-row">
+                <dt>Delivery city</dt>
+                <dd>{quotation.delivery_city}</dd>
+              </div>
+            )}
             <div className="admin-definition-row">
               <dt><Mail size={14} /> Email</dt>
               <dd>
@@ -143,6 +160,9 @@ export default async function AdminQuotationDetailPage({
           )}
           {quotation.terms && (
             <p className="admin-assistive-text">Terms: {quotation.terms}</p>
+          )}
+          {quotation.internal_notes && (
+            <p className="admin-assistive-text">Internal: {quotation.internal_notes}</p>
           )}
         </section>
 

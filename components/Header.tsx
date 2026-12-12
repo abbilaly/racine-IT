@@ -26,6 +26,7 @@ const NAV = [
   { label: "Products", href: "/shop?sort=rating" },
   { label: "Wishlist", href: "/wishlist" },
   { label: "Compare", href: "/compare" },
+  { label: "B2B quotes", href: "/quote" },
   { label: "Cart", href: "/cart" },
   { label: "Account", href: "/account" },
 ];
